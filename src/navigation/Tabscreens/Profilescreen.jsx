@@ -54,9 +54,6 @@ const ProfileScreen = () => {
                   <Text style={styles.avatarInitials}>{initials(profile.name)}</Text>
                 </View>
               )}
-              <TouchableOpacity style={styles.cameraBadge} activeOpacity={0.85}>
-                <Ionicons name="camera" size={12} color="#000" />
-              </TouchableOpacity>
             </View>
 
             <View style={{ flex: 1 }}>

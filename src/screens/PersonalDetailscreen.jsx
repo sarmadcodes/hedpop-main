@@ -68,9 +68,6 @@ const PersonalDetailsScreen = () => {
               <View style={styles.avatar}>
                 <Text style={styles.avatarInitials}>{initials(fullName)}</Text>
               </View>
-              <TouchableOpacity style={styles.cameraBadge} activeOpacity={0.85}>
-                <Ionicons name="camera" size={10} color="#000" />
-              </TouchableOpacity>
             </View>
             <Text style={styles.name}>{fullName}</Text>
             <Text style={styles.tier}>{seed.tier || 'Member'}</Text>
