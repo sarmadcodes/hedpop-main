@@ -13,7 +13,7 @@ export const RECENT_NOTIFICATIONS = [
     timestamp: '1hr ago',
     message: 'You earned 100 loyalty points from your last visit. Keep going to unlock Diamond tier.',
     icon: 'star',
-    iconColor: '#FFA77F',
+    iconColor: '#C9A227',
   },
 ];
 

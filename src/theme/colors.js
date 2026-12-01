@@ -1,5 +1,5 @@
 // HedPop palette — dramatically different themes per gender:
-//   • Male   = full dark theme with the logo's PEACH/CORAL accent (#FFA77F)
+//   • Male   = full dark theme with the website's GOLD accent (#C9A227)
 //   • Female = full light theme with ROSE GOLD accents (white bg, black text)
 //
 // Every token below is swapped when applyTheme() runs, so backgrounds, text,
@@ -11,13 +11,13 @@ const base = {
   placeholder: '#999',
 };
 
-// MALE — full dark theme, logo peach/coral accent
+// MALE — full dark theme, gold accent matching the HedPop website
 export const malePalette = {
-  primary: '#FFA77F',
-  primaryDark: '#E0824F',
-  accent: '#FFC9A3',
-  primaryTint: 'rgba(255,167,127,0.12)',
-  primaryGlow: 'rgba(255,167,127,0.38)',
+  primary: '#C9A227',
+  primaryDark: '#A8841C',
+  accent: '#E3BD4A',
+  primaryTint: 'rgba(201,162,39,0.12)',
+  primaryGlow: 'rgba(201,162,39,0.38)',
 
   background: '#000',
   surface: '#100d0a',
@@ -39,9 +39,9 @@ export const malePalette = {
   inputBgLight: '#1c1712',
   inputBorder: '#3d3126',
 
-  gradientStart: '#FFA77F',
-  gradientEnd: '#E0824F',
-  headerAccent: '#FFA77F',
+  gradientStart: '#C9A227',
+  gradientEnd: '#A8841C',
+  headerAccent: '#C9A227',
 
   statusBarStyle: 'light-content',
 };

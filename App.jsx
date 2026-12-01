@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Alert } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -6,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/context/AuthContext';
 import { ThemeProvider } from './src/theme';
 import { ROUTES } from './src/constants/routes';
+import { onForegroundMessage } from './src/services/pushNotifications';
 
 import SplashScreen from './src/screens/Splashscreen';
 import GenderSelectScreen from './src/screens/GenderSelectScreen';
@@ -28,7 +30,21 @@ import DeleteAccountscreen from './src/screens/DeleteAccountscreen';
 
 const Stack = createStackNavigator();
 
-const App = () => (
+// Phones don't show a push while the app is open, so show it as an alert instead.
+const useForegroundNotifications = () => {
+  useEffect(
+    () =>
+      onForegroundMessage((msg) => {
+        const { title, body } = msg?.notification || {};
+        if (title || body) Alert.alert(title || 'HedPop', body || '');
+      }),
+    [],
+  );
+};
+
+const App = () => {
+  useForegroundNotifications();
+  return (
   <SafeAreaProvider>
     <ThemeProvider>
       <AuthProvider>
@@ -60,6 +76,7 @@ const App = () => (
       </AuthProvider>
     </ThemeProvider>
   </SafeAreaProvider>
-);
+  );
+};
 
 export default App;

@@ -78,11 +78,11 @@ const PersonalDetailsScreen = () => {
           <Field styles={styles} icon="call" label="Phone Number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           <Field styles={styles} icon="location" label="Address" value={address} onChangeText={setAddress} multiline />
 
-          <Text style={styles.fieldLabel}>Style Theme</Text>
+          <Text style={styles.fieldLabel}>Account Type</Text>
           <View style={styles.genderRow}>
             {[
-              { key: 'male', label: 'Gentleman · Dark', hex: malePalette.primary },
-              { key: 'female', label: 'Lady · Rose Gold', hex: femalePalette.primary },
+              { key: 'male', label: 'Men', hex: malePalette.primary },
+              { key: 'female', label: 'Women', hex: femalePalette.primary },
             ].map((g) => {
               const active = gender === g.key;
               return (
@@ -157,7 +157,7 @@ const makeStyles = (colors) => ({
     borderWidth: 1.5, borderColor: '#000',
   },
   name: { color: colors.text, fontSize: 16, fontWeight: '700', marginBottom: 2 },
-  tier: { color: colors.primary, fontSize: 10, fontWeight: '600', letterSpacing: 0.3 },
+  tier: { color: '#fff', fontSize: 10, fontWeight: '600', letterSpacing: 0.3 },
 
   fieldLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '600', marginBottom: 8, paddingLeft: 2 },
   fieldRow: {

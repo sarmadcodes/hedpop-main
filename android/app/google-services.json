@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "160506841578",
-    "project_id": "hedpop-f7c26",
-    "storage_bucket": "hedpop-f7c26.firebasestorage.app"
+    "project_number": "1057392821986",
+    "project_id": "hedpop-4ead7",
+    "storage_bucket": "hedpop-4ead7.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:160506841578:android:68c9c049a939cbd6700a93",
+        "mobilesdk_app_id": "1:1057392821986:android:497bb2ebf8b2c61ffb80bb",
         "android_client_info": {
-          "package_name": "com.headpop.app"
+          "package_name": "com.hedpop.salon"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAWKLKyP7o6UiK-xJNvXfidyS4ROpk0TrU"
+          "current_key": "AIzaSyDeQJlOVUZscB-SDO-wRebZTV7gWTytWsw"
         }
       ],
       "services": {

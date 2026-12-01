@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import ScreenWrapper from '../components/ScreenWrapper';
 import MyButton from '../components/MyButton';
@@ -18,6 +18,35 @@ const Signupscreen = ({ navigation }) => {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [postcode, setPostcode] = useState('');
+  const [lookingUp, setLookingUp] = useState(false);
+  const [postcodeNote, setPostcodeNote] = useState(null);
+
+  // Looks up a UK postcode with the free postcodes.io service and fills the
+  // address with the town and postcode; the user adds the house and street.
+  const findPostcode = async () => {
+    const pc = postcode.trim();
+    if (!pc) { setPostcodeNote('Enter a postcode first.'); return; }
+    setLookingUp(true);
+    setPostcodeNote(null);
+    try {
+      const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`);
+      const data = await res.json();
+      if (res.ok && data?.result) {
+        const r = data.result;
+        const town = r.admin_district || r.parish || r.region || '';
+        setPostcode(r.postcode);
+        setForm((f) => ({ ...f, address: [town, r.postcode].filter(Boolean).join(', ') }));
+        setPostcodeNote('Found. Add your house number and street to the address.');
+      } else {
+        setPostcodeNote("We couldn't find that postcode. Check it and try again.");
+      }
+    } catch {
+      setPostcodeNote('No connection. You can type your address instead.');
+    } finally {
+      setLookingUp(false);
+    }
+  };
 
   const set = (key) => (v) => setForm((f) => ({ ...f, [key]: v }));
 
@@ -62,14 +91,36 @@ const Signupscreen = ({ navigation }) => {
           <View style={styles.form}>
             <Field styles={styles} colors={colors} label="Full Name" icon="person-outline" value={form.name} onChangeText={set('name')} placeholder="John Doe" />
             <Field styles={styles} colors={colors} label="Email" icon="mail-outline" value={form.email} onChangeText={set('email')} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
+            <Text style={styles.label}>Postcode</Text>
+            <View style={styles.postcodeRow}>
+              <View style={[styles.inputRow, { flex: 1 }]}>
+                <Ionicons name="navigate-outline" size={16} color={colors.textMuted} style={styles.leadingIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. M1 1AE"
+                  placeholderTextColor={colors.textFaint}
+                  keyboardAppearance={colors.statusBarStyle === 'light-content' ? 'dark' : 'light'}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  value={postcode}
+                  onChangeText={(v) => { setPostcode(v); setPostcodeNote(null); }}
+                  onSubmitEditing={findPostcode}
+                  returnKeyType="search"
+                />
+              </View>
+              <TouchableOpacity style={styles.findBtn} activeOpacity={0.8} onPress={findPostcode} disabled={lookingUp}>
+                {lookingUp ? <ActivityIndicator color={colors.textInverse} /> : <Text style={styles.findBtnText}>Find</Text>}
+              </TouchableOpacity>
+            </View>
+            {postcodeNote ? <Text style={styles.postcodeNote}>{postcodeNote}</Text> : null}
             <Field styles={styles} colors={colors} label="Address" icon="location-outline" value={form.address} onChangeText={set('address')} placeholder="123 Street, City" />
             <Field styles={styles} colors={colors} label="Phone Number" icon="call-outline" value={form.phone} onChangeText={set('phone')} placeholder="+44 123 456 7890" keyboardType="phone-pad" />
 
-            <Text style={styles.label}>Style</Text>
+            <Text style={styles.label}>Account Type</Text>
             <View style={styles.genderRow}>
               {[
-                { key: 'male', label: 'Gentleman', hex: malePalette.primary },
-                { key: 'female', label: 'Lady', hex: femalePalette.primary },
+                { key: 'male', label: 'Men', hex: malePalette.primary },
+                { key: 'female', label: 'Women', hex: femalePalette.primary },
               ].map((g) => {
                 const active = gender === g.key;
                 return (
@@ -170,6 +221,13 @@ const makeStyles = (colors) => ({
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 24 },
   footerText: { fontSize: 12, color: colors.textMuted },
   signInText: { fontSize: 13, fontWeight: '700', color: colors.accent },
+  postcodeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  findBtn: {
+    height: 44, minWidth: 72, borderRadius: 10, paddingHorizontal: 16,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary,
+  },
+  findBtnText: { color: colors.textInverse, fontSize: 14, fontWeight: '700' },
+  postcodeNote: { color: colors.textMuted, fontSize: 12, marginTop: 6 },
   genderRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   genderPill: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8,

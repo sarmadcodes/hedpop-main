@@ -1,6 +1,8 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+// Reads google-services.json so Firebase (push notifications) works on Android.
+apply plugin: "com.google.gms.google-services"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -85,10 +87,10 @@ android {
 
     namespace "com.hedpop"
     defaultConfig {
-        applicationId "com.hedpop"
+        applicationId "com.hedpop.salon"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
+        versionCode 5
         versionName "1.1"
     }
     signingConfigs {

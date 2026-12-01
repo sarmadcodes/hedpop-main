@@ -128,7 +128,7 @@ const makeStyles = (colors) => ({
   balanceLabel: { color: colors.text, fontSize: 13, fontWeight: '500', opacity: 0.9, marginBottom: 5 },
   points: { color: colors.primary, fontSize: 16, fontWeight: '700' },
   tierBadge: { backgroundColor: colors.primary, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 50 },
-  tierBadgeText: { color: '#000', fontSize: 9, fontWeight: '700' },
+  tierBadgeText: { color: colors.textInverse, fontSize: 9, fontWeight: '700' },
   progressWrap: { marginVertical: 6 },
   progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
   progressLeft: { color: colors.textMuted, fontSize: 9, fontWeight: '500' },

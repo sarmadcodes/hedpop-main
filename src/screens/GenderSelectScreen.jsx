@@ -9,14 +9,12 @@ import { ROUTES } from '../constants/routes';
 const OPTIONS = [
   {
     key: 'male',
-    label: 'Gentleman',
-    caption: 'Black · White · Coral',
+    label: 'Men',
     palette: malePalette,
   },
   {
     key: 'female',
-    label: 'Lady',
-    caption: 'White · Black · Rose Gold',
+    label: 'Women',
     palette: femalePalette,
   },
 ];
@@ -46,7 +44,7 @@ const GenderSelectScreen = ({ navigation }) => {
         <View style={styles.header}>
           <Image source={require('../assets/logo.png')} style={styles.logo} resizeMode="contain" />
           <Text style={styles.title}>Welcome to HedPop</Text>
-          <Text style={styles.subtitle}>Pick a style — you can change it anytime in Settings.</Text>
+          <Text style={styles.subtitle}>Choose your account type. You can change it anytime in Settings.</Text>
         </View>
 
         <View style={styles.cards}>
@@ -70,7 +68,7 @@ const GenderSelectScreen = ({ navigation }) => {
                   <View style={[styles.dot, { backgroundColor: opt.palette.primary }]} />
                 </View>
                 <Text style={styles.cardLabel}>{opt.label}</Text>
-                <Text style={styles.cardCaption}>{opt.caption}</Text>
+                {opt.caption ? <Text style={styles.cardCaption}>{opt.caption}</Text> : null}
                 <View style={styles.swatchRow}>
                   <View style={[styles.swatch, { backgroundColor: '#fff' }]} />
                   <View style={[styles.swatch, { backgroundColor: '#000', borderColor: '#333', borderWidth: 1 }]} />

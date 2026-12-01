@@ -9,9 +9,11 @@ const BUTTON_WIDTH = (width - PADDING * 3 - GAP * 3) / 4;
 
 const FilterButton = ({ items }) => {
   const { colors: theme } = useTheme();
-  const [selectedId, setSelectedId] = useState(null);
+  // Several options can be picked at once; tapping a selected one removes it.
+  const [selectedIds, setSelectedIds] = useState([]);
 
-  const selectFilter = (id) => setSelectedId((cur) => (cur === id ? null : id));
+  const selectFilter = (id) =>
+    setSelectedIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
   const colors = {
     background: 'transparent',
@@ -24,7 +26,7 @@ const FilterButton = ({ items }) => {
   return (
     <View style={styles.container}>
       {items.map((item) => {
-        const isActive = selectedId === item.id;
+        const isActive = selectedIds.includes(item.id);
 
         return (
           <TouchableOpacity
@@ -42,7 +44,7 @@ const FilterButton = ({ items }) => {
             <Text
               style={[
                 styles.buttonText,
-                { color: isActive ? 'white' : colors.text },
+                { color: isActive ? theme.textInverse : colors.text },
               ]}
             >
               {item.name}

@@ -260,8 +260,8 @@ const makeStyles = (colors) => ({
     paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, minWidth: 65, alignItems: 'center',
   },
   filterPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  filterPillText: { color: colors.text, fontSize: 11, fontWeight: '600' },
-  filterPillTextActive: { color: '#000' },
+  filterPillText: { color: '#fff', fontSize: 11, fontWeight: '600' },
+  filterPillTextActive: { color: colors.textInverse },
 
   sectionTitle: { fontFamily: 'serif', color: colors.text, fontSize: 18, fontWeight: '600', marginTop: 20, marginBottom: 12 },
 
