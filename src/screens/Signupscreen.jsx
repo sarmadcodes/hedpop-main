@@ -94,12 +94,14 @@ const Signupscreen = ({ navigation }) => {
             <Text style={styles.label}>Postcode</Text>
             <View style={styles.postcodeRow}>
               <View style={[styles.inputRow, { flex: 1 }]}>
-                <Ionicons name="navigate-outline" size={16} color={colors.textMuted} style={styles.leadingIcon} />
+                <Ionicons name="navigate-outline" size={16} color="#ffffffb3" style={styles.leadingIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. M1 1AE"
-                  placeholderTextColor={colors.textFaint}
-                  keyboardAppearance={colors.statusBarStyle === 'light-content' ? 'dark' : 'light'}
+                  placeholderTextColor="#ffffff80"
+                selectionColor={colors.primary}
+                cursorColor="#ffffff"
+                  keyboardAppearance="dark"
                   autoCapitalize="characters"
                   autoCorrect={false}
                   value={postcode}
@@ -142,19 +144,21 @@ const Signupscreen = ({ navigation }) => {
 
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputRow}>
-              <Ionicons name="lock-closed-outline" size={16} color={colors.textMuted} style={styles.leadingIcon} />
+              <Ionicons name="lock-closed-outline" size={16} color="#ffffffb3" style={styles.leadingIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="••••••••"
-                placeholderTextColor={colors.textFaint}
-                keyboardAppearance={colors.statusBarStyle === 'light-content' ? 'dark' : 'light'}
+                placeholderTextColor="#ffffff80"
+                selectionColor={colors.primary}
+                cursorColor="#ffffff"
+                keyboardAppearance="dark"
                 secureTextEntry={!passwordVisible}
                 autoCapitalize="none"
                 value={form.password}
                 onChangeText={set('password')}
               />
               <TouchableOpacity onPress={() => setPasswordVisible(v => !v)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name={passwordVisible ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.textMuted} />
+                <Ionicons name={passwordVisible ? 'eye-outline' : 'eye-off-outline'} size={18} color="#ffffffb3" />
               </TouchableOpacity>
             </View>
 
@@ -186,9 +190,11 @@ const Field = ({ label, icon, styles, colors, ...props }) => (
   <>
     <Text style={styles.label}>{label}</Text>
     <View style={styles.inputRow}>
-      <Ionicons name={icon} size={16} color={colors.textMuted} style={styles.leadingIcon} />
-      <TextInput style={styles.input} placeholderTextColor={colors.textFaint}
-                keyboardAppearance={colors.statusBarStyle === 'light-content' ? 'dark' : 'light'} {...props} />
+      <Ionicons name={icon} size={16} color="#ffffffb3" style={styles.leadingIcon} />
+      <TextInput style={styles.input} placeholderTextColor="#ffffff80"
+                selectionColor={colors.primary}
+                cursorColor="#ffffff"
+                keyboardAppearance="dark" {...props} />
     </View>
   </>
 );
@@ -208,10 +214,12 @@ const makeStyles = (colors) => ({
     height: 44,
     borderRadius: 10,
     paddingHorizontal: 14,
-    backgroundColor: colors.inputBgLight,
+    backgroundColor: '#1c1712',
+    borderWidth: 1,
+    borderColor: '#3d3126',
   },
   leadingIcon: { marginRight: 10 },
-  input: { flex: 1, fontSize: 14, color: colors.text, padding: 0, height: '100%' },
+  input: { flex: 1, fontSize: 14, color: '#ffffff', padding: 0, height: '100%' },
   errorBox: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#F6310015', borderWidth: 1, borderColor: '#F6310050',

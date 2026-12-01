@@ -53,12 +53,14 @@ const Loginscreen = ({ navigation }) => {
           <View style={styles.form}>
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputRow}>
-              <Ionicons name="mail-outline" size={16} color={colors.textMuted} style={styles.leadingIcon} />
+              <Ionicons name="mail-outline" size={16} color="#ffffffb3" style={styles.leadingIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="you@example.com"
-                placeholderTextColor={colors.textFaint}
-                keyboardAppearance={colors.statusBarStyle === 'light-content' ? 'dark' : 'light'}
+                placeholderTextColor="#ffffff80"
+                selectionColor={colors.primary}
+                cursorColor="#ffffff"
+                keyboardAppearance="dark"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 value={email}
@@ -68,19 +70,21 @@ const Loginscreen = ({ navigation }) => {
 
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputRow}>
-              <Ionicons name="lock-closed-outline" size={16} color={colors.textMuted} style={styles.leadingIcon} />
+              <Ionicons name="lock-closed-outline" size={16} color="#ffffffb3" style={styles.leadingIcon} />
               <TextInput
                 style={styles.input}
                 placeholder="••••••••"
-                placeholderTextColor={colors.textFaint}
-                keyboardAppearance={colors.statusBarStyle === 'light-content' ? 'dark' : 'light'}
+                placeholderTextColor="#ffffff80"
+                selectionColor={colors.primary}
+                cursorColor="#ffffff"
+                keyboardAppearance="dark"
                 secureTextEntry={!passwordVisible}
                 autoCapitalize="none"
                 value={password}
                 onChangeText={setPassword}
               />
               <TouchableOpacity onPress={() => setPasswordVisible(v => !v)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name={passwordVisible ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.textMuted} />
+                <Ionicons name={passwordVisible ? 'eye-outline' : 'eye-off-outline'} size={18} color="#ffffffb3" />
               </TouchableOpacity>
             </View>
 
@@ -127,11 +131,13 @@ const makeStyles = (colors) => ({
     height: 44,
     borderRadius: 10,
     paddingHorizontal: 14,
-    backgroundColor: colors.inputBgLight,
+    backgroundColor: '#1c1712',
+    borderWidth: 1,
+    borderColor: '#3d3126',
     marginBottom: 4,
   },
   leadingIcon: { marginRight: 10 },
-  input: { flex: 1, fontSize: 14, color: colors.text, padding: 0, height: '100%' },
+  input: { flex: 1, fontSize: 14, color: '#ffffff', padding: 0, height: '100%' },
   errorBox: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#F6310015', borderWidth: 1, borderColor: '#F6310050',
