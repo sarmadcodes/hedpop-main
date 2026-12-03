@@ -16,6 +16,7 @@ const BookingDoneScreen = () => {
   const styles = useThemedStyles(makeStyles);
   const booking = route.params?.booking || {};
   const salonTitle = route.params?.salonTitle || booking.salonTitle || booking.salon?.title || 'Salon';
+  const paid = booking.paymentStatus === 'paid';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -36,12 +37,20 @@ const BookingDoneScreen = () => {
           <Row styles={styles} colors={colors} label="Service" value={booking.serviceName || '—'} />
           <Row styles={styles} colors={colors} label="Date & Time" value={`${booking.date || ''}${booking.time ? `  ${booking.time}` : ''}`} />
           <View style={styles.divider} />
-          <Row styles={styles} colors={colors} label="Total to pay at salon" value={`£${booking.price ?? 0}`} bold />
+          <Row
+            styles={styles}
+            colors={colors}
+            label={paid ? 'Paid' : 'Total to pay at salon'}
+            value={`£${paid ? (booking.amountPence / 100).toFixed(2) : booking.price ?? 0}`}
+            bold
+          />
         </View>
 
         <View style={styles.notice}>
           <Text style={styles.noticeText}>
-            Your booking is confirmed. You can view it any time in My Bookings, and cancel it there within 1 hour of booking. Payment is made directly at the salon.
+            {paid
+              ? 'Your booking is confirmed and paid. You can view it in My Bookings, and cancel there up to 24 hours before for a full refund.'
+              : 'Your booking is confirmed. You can view it any time in My Bookings, and cancel it there within 1 hour of booking. Payment is made directly at the salon.'}
           </Text>
         </View>
 

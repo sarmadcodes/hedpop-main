@@ -5,6 +5,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from './src/context/AuthContext';
+import { PaymentsProvider } from './src/context/PaymentsContext';
 import { ThemeProvider } from './src/theme';
 import { ROUTES } from './src/constants/routes';
 import { onForegroundMessage } from './src/services/pushNotifications';
@@ -48,6 +49,7 @@ const App = () => {
   <SafeAreaProvider>
     <ThemeProvider>
       <AuthProvider>
+        <PaymentsProvider>
         <NavigationContainer>
           <Stack.Navigator
             initialRouteName={ROUTES.SPLASH}
@@ -73,6 +75,7 @@ const App = () => {
           <Stack.Screen name={ROUTES.DELETE_ACCOUNT} component={DeleteAccountscreen} />
           </Stack.Navigator>
         </NavigationContainer>
+        </PaymentsProvider>
       </AuthProvider>
     </ThemeProvider>
   </SafeAreaProvider>

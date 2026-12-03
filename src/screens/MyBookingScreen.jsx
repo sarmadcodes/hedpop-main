@@ -35,26 +35,36 @@ const MyBookingScreen = () => {
     return () => clearInterval(t);
   }, []);
 
+  const doCancel = async (item, acceptNoRefund = false) => {
+    setCancellingId(item._id);
+    try {
+      await bookingService.cancel(item._id, acceptNoRefund ? { acceptNoRefund: true } : undefined);
+      await refetch();
+    } catch (err) {
+      if (err?.data?.code === 'NO_REFUND') {
+        Alert.alert('No refund', err.message, [
+          { text: 'Keep booking', style: 'cancel' },
+          { text: 'Cancel anyway', style: 'destructive', onPress: () => doCancel(item, true) },
+        ]);
+      } else {
+        Alert.alert('Could not cancel', err?.message || 'Please try again.');
+      }
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
   const handleCancel = (item) => {
+    const paid = item.paymentStatus === 'paid';
     Alert.alert(
       'Cancel booking?',
-      `${item.salonTitle || item.salon?.title || 'This booking'} on ${item.date} at ${item.time}.\n\nThis cannot be undone.`,
+      `${item.salonTitle || item.salon?.title || 'This booking'} on ${item.date} at ${item.time}.\n\n${paid ? 'Cancelling 24+ hours before gives a full refund.' : 'This cannot be undone.'}`,
       [
         { text: 'Keep booking', style: 'cancel' },
         {
           text: 'Cancel booking',
           style: 'destructive',
-          onPress: async () => {
-            setCancellingId(item._id);
-            try {
-              await bookingService.cancel(item._id);
-              await refetch();
-            } catch (err) {
-              Alert.alert('Could not cancel', err?.message || 'Please try again.');
-            } finally {
-              setCancellingId(null);
-            }
-          },
+          onPress: () => doCancel(item),
         },
       ],
     );
@@ -125,9 +135,14 @@ const BookingCard = ({ item, now, onCancel, cancelling }) => {
   const completed = item.status === 'Completed';
   const businessName = item.salonTitle || item.salon?.title || 'Salon';
 
+  const paid = item.paymentStatus === 'paid';
+  const refunded = item.paymentStatus === 'refunded';
   const createdAt = item.createdAt ? new Date(item.createdAt).getTime() : 0;
-  const msLeft = createdAt + CANCEL_WINDOW_MS - now;
+  const startsAt = item.startsAt ? new Date(item.startsAt).getTime() : 0;
+  // Paid bookings: cancellable until the appointment. Pay-at-salon: 1 hour after booking.
+  const msLeft = paid ? startsAt - now : createdAt + CANCEL_WINDOW_MS - now;
   const canCancel = item.status === 'Confirmed' && msLeft > 0 && !!onCancel;
+  const freeCancel = paid && startsAt - now >= 24 * 60 * 60 * 1000;
 
   return (
     <View style={styles.card}>
@@ -156,6 +171,11 @@ const BookingCard = ({ item, now, onCancel, cancelling }) => {
         </View>
         <View style={{ flex: 1 }} />
         <Text style={styles.price}>£{item.price}</Text>
+        {(paid || refunded) && (
+          <View style={styles.paidChip}>
+            <Text style={styles.paidChipText}>{refunded ? 'Refunded' : 'Paid'}</Text>
+          </View>
+        )}
       </View>
 
       {item.reference && (
@@ -175,13 +195,15 @@ const BookingCard = ({ item, now, onCancel, cancelling }) => {
             <>
               <Ionicons name="close-circle-outline" size={14} color={colors.danger} />
               <Text style={styles.cancelBtnText}>Cancel booking</Text>
-              <Text style={styles.cancelBtnHint}>{formatRemaining(msLeft)} left</Text>
+              <Text style={styles.cancelBtnHint}>
+                {paid ? (freeCancel ? 'Full refund' : 'No refund') : `${formatRemaining(msLeft)} left`}
+              </Text>
             </>
           )}
         </TouchableOpacity>
       )}
 
-      {item.status === 'Confirmed' && msLeft <= 0 && (
+      {item.status === 'Confirmed' && !paid && msLeft <= 0 && (
         <View style={styles.lockedHint}>
           <Ionicons name="lock-closed-outline" size={11} color={colors.textFaint} />
           <Text style={styles.lockedHintText}>Cancellation window closed (1 hour after booking).</Text>
@@ -222,6 +244,11 @@ const makeStyles = (colors) => ({
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginTop: 12,
   },
   cancelBtnText: { color: colors.danger, fontSize: 12, fontWeight: '700' },
+  paidChip: {
+    marginLeft: 8, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 50,
+    backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: colors.primary,
+  },
+  paidChipText: { color: colors.primary, fontSize: 10, fontWeight: '700' },
   cancelBtnHint: { color: colors.danger + '99', fontSize: 10, marginLeft: 'auto', fontWeight: '600' },
   lockedHint: {
     flexDirection: 'row', alignItems: 'center', gap: 6,

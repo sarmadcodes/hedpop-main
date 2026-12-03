@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
+import { useStripe } from '@stripe/stripe-react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 
 import ScreenWrapper from '../components/ScreenWrapper';
@@ -9,9 +10,14 @@ import BackBar from '../components/BackBar';
 import { EmptyState } from '../components/LoadingState';
 import { buildUpcomingDates, TIME_SLOTS } from '../data/bookings';
 import bookingService from '../services/bookingService';
+import paymentService from '../services/paymentService';
+import { usePayments, PAYMENT_RETURN_URL } from '../context/PaymentsContext';
+import { useAuth } from '../context/AuthContext';
 import { subscribeToSlots } from '../services/socket';
 import { ROUTES } from '../constants/routes';
 import { useTheme, useThemedStyles } from '../theme';
+
+const SERVICE_CHARGE = 2; // £, matches backend/src/utils/fees.js
 
 const STEPS = [
   { key: 1, label: 'Services' },
@@ -38,6 +44,12 @@ const BookingFlowScreen = () => {
   const [selectedTime, setSelectedTime] = useState(null);
   const [takenSlots, setTakenSlots] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const { enabled: payOnline, config: payConfig } = usePayments();
+  const { initPaymentSheet, presentPaymentSheet } = useStripe();
+  const { user } = useAuth();
+  // In-app payments carry HedPop's £2 service charge (the server charges the same).
+  const servicePrice = Number(selectedService?.price) || 0;
+  const totalPrice = servicePrice + (payOnline ? SERVICE_CHARGE : 0);
 
   // Whenever the user picks a date, fetch the slots already booked for it,
   // then subscribe to live socket updates so new bookings dim the slot in real time.
@@ -83,10 +95,91 @@ const BookingFlowScreen = () => {
     else setStep((s) => s - 1);
   };
 
+  const goToDone = (booking) =>
+    navigation.replace(ROUTES.BOOKING_SUCCESS, { booking, salonTitle: salon.title });
+
+  // Stripe confirms the payment a moment after the sheet closes; retry briefly.
+  const confirmPaid = async (bookingId) => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        return await paymentService.confirmBooking(bookingId);
+      } catch (err) {
+        if (err?.status !== 402) throw err;
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
+    return null;
+  };
+
+  const payAndBook = async (dateLabel) => {
+    const started = await paymentService.startBooking({
+      salon: salon._id || salon.id,
+      serviceId: String(selectedService._id),
+      date: dateLabel,
+      time: selectedTime,
+    });
+    const amount = (started.amountPence / 100).toFixed(2);
+    const dark = colors.statusBarStyle === 'light-content';
+
+    const { error: initError } = await initPaymentSheet({
+      merchantDisplayName: 'HedPop',
+      paymentIntentClientSecret: started.paymentIntentClientSecret,
+      customerId: started.customerId,
+      customerSessionClientSecret: started.customerSessionClientSecret,
+      applePay: { merchantCountryCode: 'GB' },
+      googlePay: { merchantCountryCode: 'GB', currencyCode: 'GBP', testEnv: !!payConfig?.testMode },
+      returnURL: PAYMENT_RETURN_URL,
+      defaultBillingDetails: { name: user?.name, email: user?.email },
+      allowsDelayedPaymentMethods: false,
+      primaryButtonLabel: `Pay £${amount}`,
+      style: dark ? 'alwaysDark' : 'alwaysLight',
+      appearance: { colors: { primary: colors.primary } },
+    });
+    if (initError) {
+      paymentService.releaseBooking(started.bookingId).catch(() => {});
+      throw new Error(initError.message || 'Could not open the payment screen.');
+    }
+
+    const { error: payError } = await presentPaymentSheet();
+    if (payError) {
+      // Closed the sheet or the card was declined: free the slot straight away.
+      paymentService.releaseBooking(started.bookingId).catch(() => {});
+      if (payError.code === 'Canceled') return;
+      Alert.alert('Payment not completed', payError.message || 'Your payment did not go through. No money was taken.');
+      return;
+    }
+
+    try {
+      const booking = await confirmPaid(started.bookingId);
+      if (booking) return goToDone(booking);
+    } catch (err) {
+      if (err?.status === 409) {
+        Alert.alert('Slot no longer available', err.message);
+        return;
+      }
+    }
+    // Paid, but the confirmation is still on its way (Stripe will tell the server).
+    Alert.alert(
+      'Payment received',
+      'Your booking is being confirmed. You will get a notification and it will appear in My Bookings shortly.',
+      [{ text: 'OK', onPress: () => navigation.navigate(ROUTES.MY_BOOKINGS) }],
+    );
+  };
+
   const confirm = async () => {
     if (submitting) return;
     setSubmitting(true);
     const dateLabel = `${selectedDate.day}, ${selectedDate.date} ${selectedDate.month} ${selectedDate.year}`;
+    if (payOnline) {
+      try {
+        await payAndBook(dateLabel);
+      } catch (err) {
+        Alert.alert('Payment failed', err?.message || 'Something went wrong. No money was taken. Please try again.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     try {
       const booking = await bookingService.create({
         salon: salon._id || salon.id,
@@ -232,23 +325,35 @@ const BookingFlowScreen = () => {
                 <Row styles={styles} colors={colors} label="Time" value={selectedTime || '—'} />
                 <Row styles={styles} colors={colors} label="Duration" value={selectedService?.duration} />
                 <View style={styles.divider} />
-                <Row styles={styles} colors={colors} label="Total" value={`£${selectedService?.price || 0}`} bold />
+                {payOnline && (
+                  <>
+                    <Row styles={styles} colors={colors} label="Service price" value={`£${servicePrice.toFixed(2)}`} />
+                    <Row styles={styles} colors={colors} label="Service charge" value={`£${SERVICE_CHARGE.toFixed(2)}`} />
+                  </>
+                )}
+                <Row styles={styles} colors={colors} label="Total" value={`£${totalPrice.toFixed(2)}`} bold />
               </View>
 
               <View style={styles.payCard}>
                 <View style={styles.payIcon}>
-                  <Ionicons name="cash-outline" size={17} color={colors.textInverse} />
+                  <Ionicons name={payOnline ? 'lock-closed-outline' : 'cash-outline'} size={17} color={colors.textInverse} />
                 </View>
                 <View style={{ marginLeft: 12, flex: 1 }}>
-                  <Text style={styles.payTitle}>Pay at the salon</Text>
-                  <Text style={styles.paySub}>No payment is taken in the app. You pay the salon directly at your appointment.</Text>
+                  <Text style={styles.payTitle}>{payOnline ? 'Pay securely in the app' : 'Pay at the salon'}</Text>
+                  <Text style={styles.paySub}>
+                    {payOnline
+                      ? 'Apple Pay, Google Pay or card. Payments are processed by Stripe; HedPop never sees your card details.'
+                      : 'No payment is taken in the app. You pay the salon directly at your appointment.'}
+                  </Text>
                 </View>
               </View>
 
               <View style={styles.policy}>
                 <Text style={styles.policyText}>
                   <Text style={{ fontWeight: '700', color: colors.text }}>Cancellations: </Text>
-                  You can cancel from My Bookings within 1 hour of confirming. After that, please contact the salon directly.
+                  {payOnline
+                    ? 'Cancel in My Bookings up to 24 hours before your appointment for a full refund. Later cancellations and no-shows are not refunded.'
+                    : 'You can cancel from My Bookings within 1 hour of confirming. After that, please contact the salon directly.'}
                 </Text>
               </View>
             </View>
@@ -276,7 +381,7 @@ const BookingFlowScreen = () => {
               </TouchableOpacity>
               <View style={{ width: '60%' }}>
                 <MyButton
-                  title="Confirm Booking"
+                  title={payOnline ? `Pay £${totalPrice.toFixed(2)}` : 'Confirm Booking'}
                   bgColor={colors.primary}
                   textColor={colors.textInverse}
                   onPress={confirm}
