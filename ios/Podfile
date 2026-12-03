@@ -12,6 +12,11 @@ prepare_react_native_project!
 # default to Swift Package Manager, which refuses static linkage, so keep this opted out.
 $RNFirebaseDisableSPM = true
 
+# Stripe: resolve the iOS SDK through CocoaPods. Its Swift Package Manager path needs dynamic
+# frameworks, which RN 0.82 can't use (see below). stripe-react-native is pinned to 0.83.0, the
+# last release that still allows this opt-out (Stripe iOS 26.15.0 is on CocoaPods trunk).
+$StripeDisableSPM = true
+
 target 'HedPop' do
   config = use_native_modules!
 
